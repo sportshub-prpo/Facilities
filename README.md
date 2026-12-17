@@ -22,7 +22,7 @@ For example, a facility is a sports centre and spaces are areas within the facil
 | PATCH| /spaces/{spaceid}| Update a space|   
 | DELETE| /spaces/{spaceid}| Delete a space|   
 
-## Filtriranje
+## Filtering
 
 ### GET /facilities
 
