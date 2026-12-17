@@ -3,6 +3,30 @@ The Facilities Service manages sport facilities, their spaces and opening hours.
 
 For example, a facility is a sports centre and spaces are areas within the facilities that users can book, such as tennis courts or a basketball hall.
 
+## Project structure
+
+The root `pom.xml` aggregates three Maven modules with dependencies `api -> service -> persistence`:
+
+* `api` — REST endpoints, application configuration and the runnable Quarkus application.
+* `service` — business logic.
+* `persistence` — entities and data access.
+
+All modules inherit the `si.sporthub` group ID and shared settings from the root POM.
+Java sources belong in each module's `src/main/java/si/sporthub/<module>` directory.
+Application configuration is in `facilities-api`.
+
+Build all modules from the project root:
+
+```powershell
+.\mvnw.cmd verify
+```
+
+Run the packaged application:
+
+```powershell
+java -jar api/target/quarkus-app/quarkus-run.jar
+```
+
 ## Features
 * Browse facilities and list the spaces at each one
 * Add, update and remove facilities and spaces
