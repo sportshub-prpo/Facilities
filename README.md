@@ -42,6 +42,7 @@ java -jar api/target/quarkus-app/quarkus-run.jar
 | DELETE| /facilities/{facilityId}| Delete a facility|   
 | POST| /facilities/{facilityId}/spaces| Create a spaces within a facility|   
 | GET| /facilities/{facilityId}/spaces| Retrieve spaces within a facility|
+| GET| /spaces| Retrieve all space|   
 | GET| /spaces/{spaceid}| Retrieve a space|   
 | PATCH| /spaces/{spaceid}| Update a space|   
 | DELETE| /spaces/{spaceid}| Delete a space|   
