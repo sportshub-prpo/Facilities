@@ -90,16 +90,16 @@ public class FacilitiesResource implements FacilitiesApi {
 
         Facility facility2 = new Facility();
         facility2.setId(nextId.getAndIncrement());
-        facility.setName("Športni center Ljubljana");
-        facility.setAddress("Športna ulica 10");
-        facility.setCity("Ljubljana");
+        facility2.setName("Športni center Kamnik");
+        facility2.setAddress("Športna ulica 20");
+        facility2.setCity("Kamnik");
         facilities.add(facility2);
 
         Facility facility3 = new Facility();
         facility3.setId(nextId.getAndIncrement());
-        facility.setName("Športni center Ljubljana");
-        facility.setAddress("Športna ulica 10");
-        facility.setCity("Ljubljana");
+        facility3.setName("Športni center Domžale");
+        facility3.setAddress("Športna ulica 30");
+        facility3.setCity("Domžale");
         facilities.add(facility3);
     }
 
