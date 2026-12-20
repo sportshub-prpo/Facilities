@@ -24,6 +24,13 @@ public class SpacesResource implements SpacesApi {
         space.setId(nextId.getAndIncrement());
         space.setFacilityId(facilityId);
         space.setName(spaceRequest.getName());
+        space.setSport(spaceRequest.getSport());
+        space.setIndoor(spaceRequest.getIndoor());
+        space.setCapacity(spaceRequest.getCapacity());
+        space.setPricePerHour(spaceRequest.getPricePerHour());
+        space.setSlotDurationMinutes(spaceRequest.getSlotDurationMinutes());
+        space.setOpeningHours(spaceRequest.getOpeningHours());
+        space.setDescription(spaceRequest.getDescription());
         spaces.add(space);
         return Response.status(Response.Status.CREATED).entity(space).build();
     }
@@ -71,6 +78,20 @@ public class SpacesResource implements SpacesApi {
             if (space.getId().equals(spaceId)) {
                 if (updateSpaceRequest.getName() != null)
                     space.setName(updateSpaceRequest.getName());
+                if (updateSpaceRequest.getSport() != null)
+                    space.setSport(updateSpaceRequest.getSport());
+                if (updateSpaceRequest.getIndoor() != null)
+                    space.setIndoor(updateSpaceRequest.getIndoor());
+                if (updateSpaceRequest.getCapacity() != null)
+                    space.setCapacity(updateSpaceRequest.getCapacity());
+                if (updateSpaceRequest.getPricePerHour() != null)
+                    space.setPricePerHour(updateSpaceRequest.getPricePerHour());
+                if (updateSpaceRequest.getSlotDurationMinutes() != null)
+                    space.setSlotDurationMinutes(updateSpaceRequest.getSlotDurationMinutes());
+                if (updateSpaceRequest.getOpeningHours() != null)
+                    space.setOpeningHours(updateSpaceRequest.getOpeningHours());
+                if (updateSpaceRequest.getDescription() != null)
+                    space.setDescription(updateSpaceRequest.getDescription());
                 return Response.ok(space).build();
             }
         }
@@ -84,6 +105,7 @@ public class SpacesResource implements SpacesApi {
         space.setFacilityId(1L);
         space.setName("Nogometno igrišče");
         spaces.add(space);
+
         Space space2 = new Space();
         space2.setId(nextId.getAndIncrement());
         space2.setFacilityId(1L);
