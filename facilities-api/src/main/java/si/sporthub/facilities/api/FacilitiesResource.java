@@ -25,9 +25,7 @@ public class FacilitiesResource implements FacilitiesApi {
 
     @Override
     public Response deleteFacility(Long facilityId) {
-        if (!facilityService.deleteFacility(facilityId)) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
+        facilityService.deleteFacility(facilityId);
         return Response.noContent().build();
     }
 
@@ -41,16 +39,14 @@ public class FacilitiesResource implements FacilitiesApi {
 
     @Override
     public Response getFacility(Long facilityId) {
-        return facilityService.getFacility(facilityId)
-                .map(facility -> Response.ok(FacilityMapper.toDto(facility)).build())
-                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+        return Response.ok(FacilityMapper.toDto(facilityService.getFacility(facilityId)))
+                .build();
     }
 
     @Override
     public Response updateFacility(Long facilityId, UpdateFacilityRequest updateFacilityRequest) {
-        return facilityService.updateFacility(facilityId, FacilityMapper.toModel(updateFacilityRequest))
-                .map(facility -> Response.ok(FacilityMapper.toDto(facility)).build())
-                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+        return Response.ok(FacilityMapper.toDto(facilityService.updateFacility(facilityId, FacilityMapper.toModel(updateFacilityRequest))))
+                .build();
     }
 
 }

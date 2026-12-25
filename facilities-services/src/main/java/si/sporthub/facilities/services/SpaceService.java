@@ -7,6 +7,9 @@ import si.sporthub.facilities.model.OpeningHours;
 import si.sporthub.facilities.model.Space;
 import si.sporthub.facilities.persistence.FacilityRepository;
 import si.sporthub.facilities.persistence.SpaceRepository;
+import si.sporthub.facilities.services.exception.BusinessConflictException;
+import si.sporthub.facilities.services.exception.InvalidInputException;
+import si.sporthub.facilities.services.exception.ResourceNotFoundException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -40,9 +43,9 @@ public class SpaceService {
         return repository.create(created);
     }
 
-    public Optional<Space> getSpace(Long spaceId) {
-
-        return repository.findById(spaceId);
+    public Space getSpace(Long spaceId) {
+        return repository.findById(spaceId)
+                .orElseThrow(() -> new ResourceNotFoundException("Space not found"));
     }
 
     public List<Space> getSpacesByFacility(Long facilityId) {
@@ -52,10 +55,10 @@ public class SpaceService {
 
     public List<Space> getSpaces(String sport, Boolean indoor, Integer limit, Integer offset) {
         if (limit != null && limit <= 0) {
-            throw new IllegalArgumentException("Invalid limit");
+            throw new InvalidInputException("Invalid limit");
         }
         if (offset != null && offset < 0) {
-            throw new IllegalArgumentException("Invalid offset");
+            throw new InvalidInputException("Invalid offset");
         }
 
         return repository.findAll().stream()
@@ -66,12 +69,9 @@ public class SpaceService {
                 .toList();
     }
 
-    public Optional<Space> updateSpace(Long spaceId,Space changes){
-        Optional<Space> result = repository.findById(spaceId);
-        if (result.isEmpty()) {
-            return Optional.empty();
-        }
-        Space existing = result.get();
+    public Space updateSpace(Long spaceId,Space changes){
+        Space existing = getSpace(spaceId);
+
         Space space = new Space(
                 existing.id(),
                 existing.facilityId(),
@@ -85,50 +85,55 @@ public class SpaceService {
         );
 
         validateSpace(space);
-        repository.update(space);
-        return Optional.of(space);
+        if (!repository.update(space)) {
+            throw new ResourceNotFoundException("Space not found");
+        }
+        return space;
     }
 
 
-    public boolean deleteSpace(Long spaceId) {
-        return repository.delete(spaceId);
+    public void deleteSpace(Long spaceId) {
+
+        if (!repository.delete(spaceId)) {
+            throw new ResourceNotFoundException("Space not found");
+        }
     }
 
     private void validateFacility(Long facilityId) {
         if (facilityRepository.findById(facilityId).isEmpty()) {
-            throw new NoSuchElementException("Facilitiy not found");
+            throw new ResourceNotFoundException("Facility not found");
         }
     }
 
     private void validateSpace(Space space) {
         if (space.name() == null || space.name().isBlank()) {
-            throw new IllegalArgumentException("Space name is required");
+            throw new InvalidInputException("Space name is required");
         }
         if (space.sport() == null || space.sport().isBlank()) {
-            throw new IllegalArgumentException("Sport is required");
+            throw new InvalidInputException("Sport is required");
         }
         if (space.capacity() == null || space.capacity() <= 0) {
-            throw new IllegalArgumentException("Invalid capacity");
+            throw new InvalidInputException("Invalid capacity");
         }
         if (space.price() == null || space.price().compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("Invalid price");
+            throw new InvalidInputException("Invalid price");
         }
         if (space.slotDuration() == null || space.slotDuration() <= 0) {
-            throw new IllegalArgumentException("Invalid slot duration");
+            throw new InvalidInputException("Invalid slot duration");
         }
         validateOpeningHours(space.openingHours());
     }
 
     private void validateOpeningHours(Set<OpeningHours> openingHours) {
         if (openingHours == null || openingHours.isEmpty()) {
-            throw new IllegalArgumentException("Opening hours are required");
+            throw new InvalidInputException("Opening hours are required");
         }
         for (OpeningHours hours : openingHours) {
             if (hours == null || hours.day() == null || hours.openingTime() == null || hours.closingTime() == null) {
-                throw new IllegalArgumentException("Incomplete opening hours");
+                throw new InvalidInputException("Incomplete opening hours");
             }
             if (!hours.openingTime().isBefore(hours.closingTime())) {
-                throw new IllegalArgumentException("Invalid opening hours");
+                throw new InvalidInputException("Invalid opening hours");
             }
         }
         List<OpeningHours> hours = List.copyOf(openingHours);
@@ -140,7 +145,7 @@ public class SpaceService {
                 if (first.day().equals(second.day())
                         && first.openingTime().isBefore(second.closingTime())
                         && second.openingTime().isBefore(first.closingTime())) {
-                    throw new IllegalArgumentException("Overlapping opening hours");
+                    throw new InvalidInputException("Overlapping opening hours");
                 }
             }
         }

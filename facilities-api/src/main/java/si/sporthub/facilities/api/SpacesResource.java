@@ -27,9 +27,7 @@ public class SpacesResource implements SpacesApi {
 
     @Override
     public Response deleteSpace(Long spaceId) {
-        if (!spaceService.deleteSpace(spaceId)) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
+        spaceService.deleteSpace(spaceId);
         return Response.noContent().build();
     }
 
@@ -43,9 +41,8 @@ public class SpacesResource implements SpacesApi {
 
     @Override
     public Response getSpace(Long spaceId) {
-        return spaceService.getSpace(spaceId)
-                .map(space -> Response.ok(SpaceMapper.toDto(space)).build())
-                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+        return Response.ok(SpaceMapper.toDto(spaceService.getSpace(spaceId)))
+                .build();
     }
 
     @Override
@@ -58,9 +55,8 @@ public class SpacesResource implements SpacesApi {
 
     @Override
     public Response updateSpace(Long spaceId, UpdateSpaceRequest updateSpaceRequest) {
-        return spaceService.updateSpace(spaceId, SpaceMapper.toModel(updateSpaceRequest))
-                .map(space -> Response.ok(SpaceMapper.toDto(space)).build())
-                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+        return Response.ok(SpaceMapper.toDto(spaceService.updateSpace(spaceId,SpaceMapper.toModel(updateSpaceRequest))))
+                .build();
 
     }
 
