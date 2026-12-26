@@ -9,6 +9,7 @@ import si.sporthub.facilities.services.exception.InvalidInputException;
 import si.sporthub.facilities.services.exception.ResourceNotFoundException;
 
 import java.util.List;
+import java.util.UUID;
 
 @ApplicationScoped
 public class FacilityService {
@@ -19,16 +20,33 @@ public class FacilityService {
     @Inject
     SpaceRepository spaceRepository;
 
+
     private void validateFacility(Facility facility){
-        if(facility.name() == null || facility.name().isBlank()){
-            throw new InvalidInputException("Facility name required");
+
+        if (facility.name() == null || facility.name().isBlank() || facility.name().length() > 120) {
+            throw new InvalidInputException("Invalid facility name");
         }
-        if(facility.address() == null || facility.address().isBlank()){
-            throw new InvalidInputException("Facility address required");
+
+        if (facility.address() == null || facility.address().isBlank() || facility.address().length() > 200) {
+            throw new InvalidInputException("Invalid facility address");
         }
-        if(facility.city() == null || facility.city().isBlank()) {
-            throw new InvalidInputException("Facility city required");
+
+        if (facility.city() == null || facility.city().isBlank() || facility.city().length() > 100) {
+            throw new InvalidInputException("Invalid facility city");
         }
+
+        if (facility.phoneNumber() != null && (facility.phoneNumber().isEmpty() || facility.phoneNumber().length() > 30)) {
+            throw new InvalidInputException("Invalid phone number");
+        }
+
+        if (facility.email() != null && (facility.email().isBlank() || facility.email().length() > 254)) {
+            throw new InvalidInputException("Invalid email");
+        }
+
+        if (facility.description() != null && facility.description().length() > 1000) {
+            throw new InvalidInputException("Description is too long");
+        }
+
     }
 
     public Facility createFacility(Facility facility){
@@ -37,7 +55,7 @@ public class FacilityService {
     }
 
     public List<Facility> getFacilities(String name, String city, String sport, Integer limit, Integer offset){
-        if( limit!=null && limit <= 0 ){
+        if( limit!=null && (limit <= 0 || limit > 100)){
             throw new InvalidInputException("Invalid limit");
         }
         if( offset!=null && offset < 0 ){
@@ -45,23 +63,30 @@ public class FacilityService {
         }
 
         return filterFacilities(name, city, sport).stream()
-                .filter(facility -> city == null || facility.city().equalsIgnoreCase(city))
                 .skip(offset == null ? 0 : offset)
                 .limit(limit == null ? 20 : limit)
                 .toList();
 
     }
 
-
-    public Facility updateFacility(Long id, Facility changes) {
+    public Facility updateFacility(UUID id, Facility changes) {
 
         Facility existing = getFacility(id);
 
+        if (changes.name() == null && changes.address() == null
+                && changes.city() == null && changes.phoneNumber() == null
+                && changes.email() == null && changes.description() == null) {
+            throw new InvalidInputException("No changes provided");
+        }
+
         Facility facility = new Facility(
                 existing.id(),
+                existing.managerId(),
                 changes.name() != null ? changes.name() : existing.name(),
                 changes.address() != null ? changes.address() : existing.address(),
                 changes.city() != null ? changes.city() : existing.city(),
+                changes.phoneNumber() != null ? changes.phoneNumber() : existing.phoneNumber(),
+                changes.email() != null ? changes.email() : existing.email(),
                 changes.description() != null ? changes.description() : existing.description()
         );
 
@@ -74,7 +99,7 @@ public class FacilityService {
         return facility;
     }
 
-    public void deleteFacility(Long id){
+    public void deleteFacility(UUID id){
         getFacility(id);
         if (!spaceRepository.findByFacilityId(id).isEmpty()) {
             throw new BusinessConflictException("Facility contains existing spaces");
@@ -84,7 +109,7 @@ public class FacilityService {
         }
     }
 
-    public Facility getFacility(Long id) {
+    public Facility getFacility(UUID id) {
         return  repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Facility not found"));
     }
@@ -95,6 +120,16 @@ public class FacilityService {
     }
 
     private List<Facility> filterFacilities(String name, String city, String sport) {
+        if (name != null && (name.isEmpty() || name.length() > 120)) {
+            throw new InvalidInputException("Invalid name filter");
+        }
+        if (city != null && (city.isEmpty() || city.length() > 100)) {
+            throw new InvalidInputException("Invalid city filter");
+        }
+        if (sport != null && (sport.length() > 50 || !sport.matches("^[A-Z][A-Z0-9_]*$"))) {
+            throw new InvalidInputException("Invalid sport filter");
+        }
+
         return repository.findAll().stream()
                 .filter(facility -> name == null || facility.name().toLowerCase().contains(name.toLowerCase()))
                 .filter(facility -> city == null || facility.city().equalsIgnoreCase(city))

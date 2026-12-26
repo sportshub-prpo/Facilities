@@ -217,12 +217,12 @@ components:
       name: facilityId
       in: path
       required: true
-      schema: { type: integer, format: int64, minimum: 1 }
+      schema: { type: string, format: uuid }
     SpaceId:
       name: spaceId
       in: path
       required: true
-      schema: { type: integer, format: int64, minimum: 1 }
+      schema: { type: string, format: uuid }
     Name:
       name: name
       in: query
@@ -342,8 +342,8 @@ components:
       type: object
       required: [id, managerId, name, address, city]
       properties:
-        id: { type: integer, format: int64, minimum: 1 }
-        managerId: { type: integer, format: int64, minimum: 1, readOnly: true }
+        id: { type: string, format: uuid }
+        managerId: { type: string, format: uuid, readOnly: true }
         name: { type: string, minLength: 1, maxLength: 120, pattern: '^.*\S.*$' }
         address: { type: string, minLength: 1, maxLength: 200, pattern: '^.*\S.*$' }
         city: { type: string, minLength: 1, maxLength: 100, pattern: '^.*\S.*$' }
@@ -394,8 +394,8 @@ components:
       type: object
       required: [id, facilityId, name, sport, indoor, capacity, pricePerHour, slotDurationMinutes, openingHours]
       properties:
-        id: { type: integer, format: int64, minimum: 1 }
-        facilityId: { type: integer, format: int64, minimum: 1 }
+        id: { type: string, format: uuid }
+        facilityId: { type: string, format: uuid }
         name: { type: string, minLength: 1, maxLength: 120, pattern: '^.*\S.*$' }
         sport: { $ref: '#/components/schemas/SportCode' }
         indoor: { type: boolean }

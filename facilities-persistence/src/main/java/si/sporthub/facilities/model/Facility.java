@@ -1,7 +1,14 @@
 package si.sporthub.facilities.model;
-public record Facility(Long id,
-         String name,
-         String address,
-         String city,
-         String description) {
-}
+
+import java.util.UUID;
+
+public record Facility(
+        UUID id,
+        UUID managerId,
+        String name,
+        String address,
+        String city,
+        String phoneNumber,
+        String email,
+        String description
+) {}

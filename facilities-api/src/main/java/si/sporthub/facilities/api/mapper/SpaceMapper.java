@@ -21,7 +21,8 @@ public class SpaceMapper {
                 request.getCapacity(),
                 request.getPricePerHour(),
                 openingHoursToModel(request.getOpeningHours()),
-                request.getSlotDurationMinutes()
+                request.getSlotDurationMinutes(),
+                request.getDescription()
         );
     }
     public static Space toModel(UpdateSpaceRequest request) {
@@ -34,7 +35,8 @@ public class SpaceMapper {
                 request.getCapacity(),
                 request.getPricePerHour(),
                 openingHoursToModel(request.getOpeningHours()),
-                request.getSlotDurationMinutes()
+                request.getSlotDurationMinutes(),
+                request.getDescription()
         );
     }
     public static org.openapitools.model.Space toDto(Space space) {
@@ -47,8 +49,10 @@ public class SpaceMapper {
                 .capacity(space.capacity())
                 .pricePerHour(space.price())
                 .openingHours(openingHoursToDto(space.openingHours()))
-                .slotDurationMinutes(space.slotDuration());
+                .slotDurationMinutes(space.slotDuration())
+                .description(space.description());
     }
+
     private static Set<OpeningHours> openingHoursToModel(
             Set<org.openapitools.model.OpeningHours> openingHours) {
         if (openingHours == null) {
@@ -62,6 +66,7 @@ public class SpaceMapper {
                 ))
                 .collect(Collectors.toSet());
     }
+
     private static Set<org.openapitools.model.OpeningHours> openingHoursToDto(
             Set<OpeningHours> openingHours) {
         if (openingHours == null) {
