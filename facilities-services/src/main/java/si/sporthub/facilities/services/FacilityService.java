@@ -3,9 +3,12 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import si.sporthub.facilities.model.Facility;
 import si.sporthub.facilities.persistence.FacilityRepository;
+import si.sporthub.facilities.persistence.SpaceRepository;
+import si.sporthub.facilities.services.exception.BusinessConflictException;
+import si.sporthub.facilities.services.exception.InvalidInputException;
+import si.sporthub.facilities.services.exception.ResourceNotFoundException;
 
 import java.util.List;
-import java.util.Optional;
 
 @ApplicationScoped
 public class FacilityService {
@@ -13,15 +16,18 @@ public class FacilityService {
     @Inject
     FacilityRepository repository;
 
+    @Inject
+    SpaceRepository spaceRepository;
+
     private void validateFacility(Facility facility){
         if(facility.name() == null || facility.name().isBlank()){
-            throw new IllegalArgumentException("Facility name required");
+            throw new InvalidInputException("Facility name required");
         }
         if(facility.address() == null || facility.address().isBlank()){
-            throw new IllegalArgumentException("Facility address required");
+            throw new InvalidInputException("Facility address required");
         }
-        if(facility.city() == null || facility.city().isBlank()){
-            throw new IllegalArgumentException("Facility city required");
+        if(facility.city() == null || facility.city().isBlank()) {
+            throw new InvalidInputException("Facility city required");
         }
     }
 
@@ -32,10 +38,10 @@ public class FacilityService {
 
     public List<Facility> getFacilities(String city, Integer limit, Integer offset){
         if( limit!=null && limit <= 0 ){
-            throw new IllegalArgumentException("Ivalid limit");
+            throw new InvalidInputException("Ivalid limit");
         }
         if( offset!=null && offset < 0 ){
-            throw new IllegalArgumentException("Ivalid offset");
+            throw new InvalidInputException("Ivalid offset");
         }
 
         return repository.findAll().stream()
@@ -46,12 +52,11 @@ public class FacilityService {
 
     }
 
-    public Optional<Facility> updateFacility(Long id, Facility changes) {
-        Optional<Facility> res = repository.findById(id);
-        if(res.isEmpty())
-            return Optional.empty();
 
-        Facility existing = res.get();
+    public Facility updateFacility(Long id, Facility changes) {
+
+        Facility existing = getFacility(id);
+
         Facility facility = new Facility(
                 existing.id(),
                 changes.name() != null ? changes.name() : existing.name(),
@@ -60,17 +65,28 @@ public class FacilityService {
                 changes.description() != null ? changes.description() : existing.description()
         );
 
-        repository.update(facility);
-        return Optional.of(facility);
+        validateFacility(facility);
+
+        if (!repository.update(facility)) {
+            throw new ResourceNotFoundException("Facility not found");
+        }
+
+        return facility;
     }
 
-    public boolean deleteFacility(Long id){
-
-        return repository.delete(id);
+    public void deleteFacility(Long id){
+        getFacility(id);
+        if (!spaceRepository.findByFacilityId(id).isEmpty()) {
+            throw new BusinessConflictException("Facility contains existing spaces");
+        }
+        if (!repository.delete(id)) {
+            throw new ResourceNotFoundException("Facility not found");
+        }
     }
 
-    public Optional<Facility> getFacility(Long id) {
-
-        return repository.findById(id);
+    public Facility getFacility(Long id) {
+        return  repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Facility not found"));
     }
+
 }
