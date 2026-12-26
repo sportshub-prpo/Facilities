@@ -13,6 +13,7 @@ import si.sporthub.facilities.services.exception.ResourceNotFoundException;
 
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -48,24 +49,36 @@ public class SpaceService {
                 .orElseThrow(() -> new ResourceNotFoundException("Space not found"));
     }
 
-    public List<Space> getSpacesByFacility(Long facilityId) {
+    public List<Space> getSpacesByFacility(Long facilityId, String name, String sport, Boolean indoor,
+                                           BigDecimal minPrice, BigDecimal maxPrice, Integer minCapacity,
+                                           Integer slotDuration, String sortBy, String order,
+                                           Integer limit, Integer offset) {
         validateFacility(facilityId);
-        return repository.findByFacilityId(facilityId);
+        validatePagination(limit, offset);
+        List<Space> spaces = filterSpaces(repository.findByFacilityId(facilityId), name, null, sport, indoor,
+                minPrice, maxPrice, minCapacity, slotDuration);
+
+
+        return  spaces.stream()
+                .sorted(getComparator(sortBy, order))
+                .skip(offset == null ? 0 : offset)
+                .limit(limit == null ? 20 : limit)
+                .toList();
     }
 
-    public List<Space> getSpaces(String sport, Boolean indoor, Integer limit, Integer offset) {
-        if (limit != null && limit <= 0) {
-            throw new InvalidInputException("Invalid limit");
-        }
-        if (offset != null && offset < 0) {
-            throw new InvalidInputException("Invalid offset");
-        }
+    public List<Space> getSpaces(String name, String city, String sport, Boolean indoor,
+                                 BigDecimal minPrice, BigDecimal maxPrice, Integer minCapacity,
+                                 Integer slotDuration, String sortBy, String order,
+                                 Integer limit, Integer offset) {
 
-        return repository.findAll().stream()
-                .filter(space -> sport == null || sport.equalsIgnoreCase(space.sport()))
-                .filter(space -> indoor == null || indoor.equals(space.indoor()))
+        validatePagination(limit, offset);
+        List<Space> spaces = filterSpaces(repository.findAll(), name, city, sport, indoor,
+                minPrice, maxPrice, minCapacity, slotDuration);
+
+        return  spaces.stream()
+                .sorted(getComparator(sortBy, order))
                 .skip(offset == null ? 0 : offset)
-                .limit(limit == null ? Long.MAX_VALUE : limit)
+                .limit(limit == null ? 20 : limit)
                 .toList();
     }
 
@@ -99,6 +112,8 @@ public class SpaceService {
             throw new ResourceNotFoundException("Space not found");
         }
     }
+
+
 
 
     private void validateFacility(Long facilityId) {
@@ -154,4 +169,88 @@ public class SpaceService {
             }
         }
     }
+
+
+    public long countSpaces(String name, String city, String sport, Boolean indoor,
+                            BigDecimal minPrice, BigDecimal maxPrice, Integer minCapacity,
+                            Integer slotDuration) {
+        return filterSpaces(repository.findAll(), name, city, sport, indoor,
+                minPrice, maxPrice, minCapacity, slotDuration).size();
+    }
+
+    public long countSpacesByFacility(Long facilityId, String name, String sport, Boolean indoor,
+                                      BigDecimal minPrice, BigDecimal maxPrice, Integer minCapacity,
+                                      Integer slotDuration) {
+        validateFacility(facilityId);
+        return filterSpaces(repository.findByFacilityId(facilityId), name, null, sport, indoor,
+                minPrice, maxPrice, minCapacity, slotDuration).size();
+    }
+
+
+    private List<Space> filterSpaces(List<Space> spaces, String name, String city, String sport,
+                                     Boolean indoor, BigDecimal minPrice, BigDecimal maxPrice,
+                                     Integer minCapacity, Integer slotDuration) {
+        validateFilters(minPrice, maxPrice, minCapacity, slotDuration);
+        return spaces.stream()
+                .filter(space -> name == null || space.name().toLowerCase().contains(name.toLowerCase()))
+                .filter(space -> city == null || facilityRepository.findById(space.facilityId())
+                        .map(facility -> city.equalsIgnoreCase(facility.city()))
+                        .orElse(false))
+                .filter(space -> sport == null || sport.equalsIgnoreCase(space.sport()))
+                .filter(space -> indoor == null || indoor.equals(space.indoor()))
+                .filter(space -> minPrice == null || space.price().compareTo(minPrice) >= 0)
+                .filter(space -> maxPrice == null || space.price().compareTo(maxPrice) <= 0)
+                .filter(space -> minCapacity == null || space.capacity() >= minCapacity)
+                .filter(space -> slotDuration == null || slotDuration.equals(space.slotDuration()))
+                .toList();
+    }
+
+    private void validateFilters(BigDecimal minPrice, BigDecimal maxPrice,
+                                 Integer minCapacity, Integer slotDuration) {
+        if (minPrice != null && (minPrice.signum() < 0 || minPrice.stripTrailingZeros().scale() > 2)) {
+            throw new InvalidInputException("Invalid minimum price");
+        }
+        if (maxPrice != null && (maxPrice.signum() < 0 || maxPrice.stripTrailingZeros().scale() > 2)) {
+            throw new InvalidInputException("Invalid maximum price");
+        }
+        if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
+            throw new InvalidInputException("Minimum price cannot exceed maximum price");
+        }
+        if (minCapacity != null && minCapacity <= 0) {
+            throw new InvalidInputException("Invalid minimum capacity");
+        }
+        if (slotDuration != null && (slotDuration <= 0 || slotDuration > 1440)) {
+            throw new InvalidInputException("Invalid slot duration");
+        }
+    }
+
+    private void validatePagination(Integer limit, Integer offset) {
+        if (limit != null && (limit <= 0 || limit > 100)) {
+            throw new InvalidInputException("Invalid limit");
+        }
+        if (offset != null && offset < 0) {
+            throw new InvalidInputException("Invalid offset");
+        }
+    }
+
+    private Comparator<Space> getComparator(String sortBy, String order) {
+        Comparator<Space> comparator = Comparator.comparing(Space::name);
+
+        if ("price".equals(sortBy)) {
+            comparator = Comparator.comparing(Space::price);
+        } else if ("capacity".equals(sortBy)) {
+            comparator = Comparator.comparing(Space::capacity);
+        } else if (sortBy != null && !"name".equals(sortBy)) {
+            throw new InvalidInputException("Invalid sort field");
+        }
+        if ("DESC".equals(order)) {
+            comparator = comparator.reversed();
+        } else if (order != null && !"ASC".equals(order)) {
+            throw new InvalidInputException("Invalid sort order");
+        }
+
+        return comparator.thenComparing(Space::id);
+    }
+
+
 }

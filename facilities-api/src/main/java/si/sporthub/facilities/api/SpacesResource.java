@@ -33,10 +33,14 @@ public class SpacesResource implements SpacesApi {
 
     @Override
     public Response getFacilitySpaces(Long facilityId, String name, String sport, Boolean indoor, BigDecimal minPrice, BigDecimal maxPrice, Integer minCapacity, Integer slotDuration, String sortBy, String order, Integer limit, Integer offset) {
-        return Response.ok(spaceService.getSpacesByFacility(facilityId)
+        return Response.ok(spaceService.getSpacesByFacility(facilityId, name, sport, indoor,
+                            minPrice, maxPrice, minCapacity, slotDuration, sortBy, order, limit, offset)
                 .stream()
                 .map(SpaceMapper::toDto)
-                .toList()).build();
+                .toList())
+                .header("X-Total-Count", spaceService.countSpacesByFacility(facilityId, name, sport, indoor,
+                        minPrice, maxPrice, minCapacity, slotDuration))
+                .build();
     }
 
     @Override
@@ -48,10 +52,14 @@ public class SpacesResource implements SpacesApi {
     @Override
     public Response getSpaces(String name, String city, String sport, Boolean indoor, BigDecimal minPrice, BigDecimal maxPrice, Integer minCapacity, Integer slotDuration, String sortBy, String order, Integer limit, Integer offset) {
 
-        return Response.ok(spaceService.getSpaces(sport, indoor, limit, offset)
+        return Response.ok(spaceService.getSpaces(name, city, sport, indoor,
+                        minPrice, maxPrice, minCapacity, slotDuration, sortBy, order, limit, offset)
                 .stream()
                 .map(SpaceMapper::toDto)
-                .toList()).build();
+                .toList())
+                .header("X-Total-Count", spaceService.countSpaces(name, city, sport, indoor,
+                         minPrice, maxPrice, minCapacity, slotDuration))
+                .build();
     }
 
     @Override

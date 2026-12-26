@@ -36,18 +36,18 @@ public class FacilityService {
         return repository.create(facility);
     }
 
-    public List<Facility> getFacilities(String city, Integer limit, Integer offset){
+    public List<Facility> getFacilities(String name, String city, String sport, Integer limit, Integer offset){
         if( limit!=null && limit <= 0 ){
-            throw new InvalidInputException("Ivalid limit");
+            throw new InvalidInputException("Invalid limit");
         }
         if( offset!=null && offset < 0 ){
-            throw new InvalidInputException("Ivalid offset");
+            throw new InvalidInputException("Invalid offset");
         }
 
-        return repository.findAll().stream()
+        return filterFacilities(name, city, sport).stream()
                 .filter(facility -> city == null || facility.city().equalsIgnoreCase(city))
                 .skip(offset == null ? 0 : offset)
-                .limit(limit == null ? Long.MAX_VALUE : limit)
+                .limit(limit == null ? 20 : limit)
                 .toList();
 
     }
@@ -87,6 +87,20 @@ public class FacilityService {
     public Facility getFacility(Long id) {
         return  repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Facility not found"));
+    }
+
+
+    public long countFacilities(String name, String city, String sport) {
+        return filterFacilities(name, city, sport).size();
+    }
+
+    private List<Facility> filterFacilities(String name, String city, String sport) {
+        return repository.findAll().stream()
+                .filter(facility -> name == null || facility.name().toLowerCase().contains(name.toLowerCase()))
+                .filter(facility -> city == null || facility.city().equalsIgnoreCase(city))
+                .filter(facility -> sport == null || spaceRepository.findByFacilityId(facility.id()).stream()
+                        .anyMatch(space -> sport.equalsIgnoreCase(space.sport())))
+                .toList();
     }
 
 }
