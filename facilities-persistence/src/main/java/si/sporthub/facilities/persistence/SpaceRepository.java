@@ -6,16 +6,15 @@ import si.sporthub.facilities.model.Space;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.UUID;
 
 @ApplicationScoped
 public class SpaceRepository {
     private final List<Space> spaces = new ArrayList<>();
-    private final AtomicLong nextId = new AtomicLong(1);
 
     public Space create(Space space){
         Space created  = new Space(
-                nextId.getAndIncrement(),
+                UUID.randomUUID(),
                 space.facilityId(),
                 space.name(),
                 space.sport(),
@@ -23,17 +22,18 @@ public class SpaceRepository {
                 space.capacity(),
                 space.price(),
                 space.openingHours(),
-                space.slotDuration()
+                space.slotDuration(),
+                space.description()
         );
         spaces.add(created);
-        return space;
+        return created;
     }
 
     public List<Space> findAll() {
         return new ArrayList<>(spaces);
     }
 
-    public Optional<Space> findById(Long id) {
+    public Optional<Space> findById(UUID id) {
         return spaces.stream()
                 .filter(space -> space.id().equals(id))
                 .findFirst();
@@ -49,11 +49,11 @@ public class SpaceRepository {
         return false;
     }
 
-    public boolean delete(Long id) {
+    public boolean delete(UUID id) {
         return spaces.removeIf(space -> space.id().equals(id));
     }
 
-    public List<Space> findByFacilityId(Long facilityId) {
+    public List<Space> findByFacilityId(UUID facilityId) {
         return spaces.stream()
                 .filter(space -> space.facilityId().equals(facilityId))
                 .toList();

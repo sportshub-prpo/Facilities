@@ -6,30 +6,36 @@ import si.sporthub.facilities.model.Facility;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.UUID;
 
 @ApplicationScoped
 public class FacilityRepository {
     private final List<Facility> facilities = new ArrayList<>();
-    private final AtomicLong nextId = new AtomicLong(1);
+
+    private static final UUID MOCK_MANAGER_ID =
+            UUID.fromString("00000000-0000-4000-8000-000000000001");
 
     public Facility create(Facility facility){
         Facility created = new Facility(
-                nextId.getAndIncrement(),
+                UUID.randomUUID(),
+                MOCK_MANAGER_ID,
                 facility.name(),
                 facility.address(),
                 facility.city(),
+                facility.phoneNumber(),
+                facility.email(),
                 facility.description()
         );
         facilities.add(created);
-        return facility;
+        return created;
     }
 
     public List<Facility> findAll() {
+
         return new ArrayList<>(facilities);
     }
 
-    public Optional<Facility> findById(Long id) {
+    public Optional<Facility> findById(UUID id) {
         return facilities.stream()
                 .filter(facility -> facility.id().equals(id))
                 .findFirst();
@@ -45,7 +51,7 @@ public class FacilityRepository {
         return false;
     }
 
-    public boolean delete(Long id) {
+    public boolean delete(UUID id) {
 
         return facilities.removeIf(facility -> facility.id().equals(id));
     }

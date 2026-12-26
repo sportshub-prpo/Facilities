@@ -9,6 +9,8 @@ import org.openapitools.api.FacilitiesApi;
 import si.sporthub.facilities.api.mapper.FacilityMapper;
 import si.sporthub.facilities.services.FacilityService;
 
+import java.util.UUID;
+
 
 @ApplicationScoped
 public class FacilitiesResource implements FacilitiesApi {
@@ -24,7 +26,7 @@ public class FacilitiesResource implements FacilitiesApi {
     }
 
     @Override
-    public Response deleteFacility(Long facilityId) {
+    public Response deleteFacility(UUID facilityId) {
 
         facilityService.deleteFacility(facilityId);
         return Response.noContent().build();
@@ -42,14 +44,14 @@ public class FacilitiesResource implements FacilitiesApi {
     }
 
     @Override
-    public Response getFacility(Long facilityId) {
+    public Response getFacility(UUID facilityId) {
 
         return Response.ok(FacilityMapper.toDto(facilityService.getFacility(facilityId)))
                 .build();
     }
 
     @Override
-    public Response updateFacility(Long facilityId, UpdateFacilityRequest updateFacilityRequest) {
+    public Response updateFacility(UUID facilityId, UpdateFacilityRequest updateFacilityRequest) {
 
         return Response.ok(FacilityMapper.toDto(facilityService.updateFacility(facilityId, FacilityMapper.toModel(updateFacilityRequest))))
                 .build();

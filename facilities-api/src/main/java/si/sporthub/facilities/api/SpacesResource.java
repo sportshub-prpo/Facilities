@@ -10,6 +10,7 @@ import si.sporthub.facilities.api.mapper.SpaceMapper;
 import si.sporthub.facilities.services.SpaceService;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 
 @ApplicationScoped
@@ -19,20 +20,20 @@ public class SpacesResource implements SpacesApi {
     SpaceService spaceService;
 
     @Override
-    public Response createSpace(Long facilityId, SpaceRequest request) {
+    public Response createSpace(UUID facilityId, SpaceRequest request) {
         return Response.status(Response.Status.CREATED)
                 .entity(SpaceMapper.toDto(spaceService.createSpace(facilityId, SpaceMapper.toModel(request))))
                 .build();
     }
 
     @Override
-    public Response deleteSpace(Long spaceId) {
+    public Response deleteSpace(UUID spaceId) {
         spaceService.deleteSpace(spaceId);
         return Response.noContent().build();
     }
 
     @Override
-    public Response getFacilitySpaces(Long facilityId, String name, String sport, Boolean indoor, BigDecimal minPrice, BigDecimal maxPrice, Integer minCapacity, Integer slotDuration, String sortBy, String order, Integer limit, Integer offset) {
+    public Response getFacilitySpaces(UUID facilityId, String name, String sport, Boolean indoor, BigDecimal minPrice, BigDecimal maxPrice, Integer minCapacity, Integer slotDuration, String sortBy, String order, Integer limit, Integer offset) {
         return Response.ok(spaceService.getSpacesByFacility(facilityId, name, sport, indoor,
                             minPrice, maxPrice, minCapacity, slotDuration, sortBy, order, limit, offset)
                 .stream()
@@ -44,7 +45,7 @@ public class SpacesResource implements SpacesApi {
     }
 
     @Override
-    public Response getSpace(Long spaceId) {
+    public Response getSpace(UUID spaceId) {
         return Response.ok(SpaceMapper.toDto(spaceService.getSpace(spaceId)))
                 .build();
     }
@@ -63,7 +64,7 @@ public class SpacesResource implements SpacesApi {
     }
 
     @Override
-    public Response updateSpace(Long spaceId, UpdateSpaceRequest updateSpaceRequest) {
+    public Response updateSpace(UUID spaceId, UpdateSpaceRequest updateSpaceRequest) {
 
         return Response.ok(SpaceMapper.toDto(spaceService.updateSpace(spaceId,SpaceMapper.toModel(updateSpaceRequest))))
                 .build();
