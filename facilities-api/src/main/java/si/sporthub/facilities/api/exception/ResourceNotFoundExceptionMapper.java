@@ -13,7 +13,7 @@ public class ResourceNotFoundExceptionMapper implements ExceptionMapper<Resource
     @Override
     public Response toResponse(ResourceNotFoundException exception){
         ErrorResponse error = new ErrorResponse()
-                .status(409)
+                .status(404)
                 .message(exception.getMessage());
 
         return Response.status(Response.Status.CONFLICT)

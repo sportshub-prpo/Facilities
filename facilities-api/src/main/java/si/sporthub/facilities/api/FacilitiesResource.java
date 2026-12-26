@@ -32,10 +32,13 @@ public class FacilitiesResource implements FacilitiesApi {
 
     @Override
     public Response getFacilities(String name, String city, String sport, Integer limit, Integer offset) {
-        return Response.ok(facilityService.getFacilities(city, limit, offset)
+        return Response.ok(facilityService.getFacilities(name, city, sport, limit, offset)
                 .stream()
                 .map(FacilityMapper::toDto)
-                .toList()).build();
+                .toList())
+                .header("X-Total-Count", facilityService.countFacilities(name, city, sport))
+                .build();
+
     }
 
     @Override
