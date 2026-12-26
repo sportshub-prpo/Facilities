@@ -7,14 +7,13 @@ import si.sporthub.facilities.model.OpeningHours;
 import si.sporthub.facilities.model.Space;
 import si.sporthub.facilities.persistence.FacilityRepository;
 import si.sporthub.facilities.persistence.SpaceRepository;
-import si.sporthub.facilities.services.exception.BusinessConflictException;
+
 import si.sporthub.facilities.services.exception.InvalidInputException;
 import si.sporthub.facilities.services.exception.ResourceNotFoundException;
 
+
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
 import java.util.Set;
 
 @ApplicationScoped
@@ -43,6 +42,7 @@ public class SpaceService {
         return repository.create(created);
     }
 
+
     public Space getSpace(Long spaceId) {
         return repository.findById(spaceId)
                 .orElseThrow(() -> new ResourceNotFoundException("Space not found"));
@@ -68,6 +68,7 @@ public class SpaceService {
                 .limit(limit == null ? Long.MAX_VALUE : limit)
                 .toList();
     }
+
 
     public Space updateSpace(Long spaceId,Space changes){
         Space existing = getSpace(spaceId);
@@ -98,6 +99,7 @@ public class SpaceService {
             throw new ResourceNotFoundException("Space not found");
         }
     }
+
 
     private void validateFacility(Long facilityId) {
         if (facilityRepository.findById(facilityId).isEmpty()) {
@@ -145,7 +147,9 @@ public class SpaceService {
                 if (first.day().equals(second.day())
                         && first.openingTime().isBefore(second.closingTime())
                         && second.openingTime().isBefore(first.closingTime())) {
+
                     throw new InvalidInputException("Overlapping opening hours");
+
                 }
             }
         }

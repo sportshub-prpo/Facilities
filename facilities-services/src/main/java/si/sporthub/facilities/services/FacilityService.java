@@ -9,7 +9,6 @@ import si.sporthub.facilities.services.exception.InvalidInputException;
 import si.sporthub.facilities.services.exception.ResourceNotFoundException;
 
 import java.util.List;
-import java.util.Optional;
 
 @ApplicationScoped
 public class FacilityService {
@@ -27,7 +26,7 @@ public class FacilityService {
         if(facility.address() == null || facility.address().isBlank()){
             throw new InvalidInputException("Facility address required");
         }
-        if(facility.city() == null || facility.city().isBlank()){
+        if(facility.city() == null || facility.city().isBlank()) {
             throw new InvalidInputException("Facility city required");
         }
     }
@@ -53,9 +52,11 @@ public class FacilityService {
 
     }
 
+
     public Facility updateFacility(Long id, Facility changes) {
 
         Facility existing = getFacility(id);
+
         Facility facility = new Facility(
                 existing.id(),
                 changes.name() != null ? changes.name() : existing.name(),
@@ -63,6 +64,7 @@ public class FacilityService {
                 changes.city() != null ? changes.city() : existing.city(),
                 changes.description() != null ? changes.description() : existing.description()
         );
+
         validateFacility(facility);
 
         if (!repository.update(facility)) {
@@ -86,4 +88,5 @@ public class FacilityService {
         return  repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Facility not found"));
     }
+
 }
