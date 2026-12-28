@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="1-facilities" author="sporthub">
+        <createTable tableName="facilities">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" primaryKeyName="facilities_pkey"/>
+            </column>
+            <column name="manager_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="address" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="city" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="phone_number" type="TEXT"/>
+            <column name="email" type="TEXT"/>
+            <column name="description" type="TEXT"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="2-spaces" author="sporthub">
+        <createTable tableName="spaces">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" primaryKeyName="spaces_pkey"/>
+            </column>
+            <column name="facility_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sport" type="TEXT"/>
+            <column name="indoor" type="BOOLEAN"/>
+            <column name="capacity" type="INTEGER"/>
+            <column name="price" type="NUMERIC(10,2)"/>
+            <column name="slot_duration" type="INTEGER"/>
+            <column name="description" type="TEXT"/>
+        </createTable>
+        <addForeignKeyConstraint
+                constraintName="fk_space_facility"
+                baseTableName="spaces"
+                baseColumnNames="facility_id"
+                referencedTableName="facilities"
+                referencedColumnNames="id"/>
+        <createIndex tableName="spaces" indexName="idx_spaces_facility_id">
+            <column name="facility_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
