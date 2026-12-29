@@ -55,4 +55,31 @@
             <column name="facility_id"/>
         </createIndex>
     </changeSet>
+    <changeSet id="3-space-opening-hours" author="sporthub">
+        <createTable tableName="space_opening_hours">
+            <column name="space_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="day_of_week" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="opening_time" type="TIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="closing_time" type="TIME">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addPrimaryKey
+                tableName="space_opening_hours"
+                columnNames="space_id,day_of_week"
+                constraintName="space_opening_hours_pkey"/>
+        <addForeignKeyConstraint
+                constraintName="fk_opening_hours_space"
+                baseTableName="space_opening_hours"
+                baseColumnNames="space_id"
+                referencedTableName="spaces"
+                referencedColumnNames="id"
+                onDelete="CASCADE"/>
+    </changeSet>
 </databaseChangeLog>
