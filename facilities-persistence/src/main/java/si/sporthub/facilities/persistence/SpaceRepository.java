@@ -1,7 +1,12 @@
 package si.sporthub.facilities.persistence;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import si.sporthub.facilities.model.Space;
+import si.sporthub.facilities.persistence.entity.SpaceEntity;
+import si.sporthub.facilities.persistence.mapper.SpaceMapper;
+import si.sporthub.facilities.persistence.repository.SpacePanacheRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,53 +14,46 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
+@Transactional
 public class SpaceRepository {
-    private final List<Space> spaces = new ArrayList<>();
 
-    public Space create(Space space){
-        Space created  = new Space(
-                UUID.randomUUID(),
-                space.facilityId(),
-                space.name(),
-                space.sport(),
-                space.indoor(),
-                space.capacity(),
-                space.price(),
-                space.openingHours(),
-                space.slotDuration(),
-                space.description()
-        );
-        spaces.add(created);
-        return created;
+    @Inject
+    SpacePanacheRepository repository;
+
+    public Space create(Space space) {
+        SpaceEntity entity = SpaceMapper.toEntity(space);
+        repository.persist(entity);
+        return SpaceMapper.toModel(entity);
     }
 
     public List<Space> findAll() {
-        return new ArrayList<>(spaces);
+        return repository.listAll().stream()
+                .map(SpaceMapper::toModel)
+                .toList();
     }
 
     public Optional<Space> findById(UUID id) {
-        return spaces.stream()
-                .filter(space -> space.id().equals(id))
-                .findFirst();
+        return repository.findByIdOptional(id)
+                .map(SpaceMapper::toModel);
     }
 
     public boolean update(Space space) {
-        for (int i = 0; i < spaces.size(); i++) {
-            if (spaces.get(i).id().equals(space.id())) {
-                spaces.set(i, space);
-                return true;
-            }
+        Optional<SpaceEntity> result = repository.findByIdOptional(space.id());
+        if (result.isEmpty()) {
+            return false;
         }
-        return false;
+        SpaceMapper.updateEntity(space, result.get());
+        return true;
     }
 
+
     public boolean delete(UUID id) {
-        return spaces.removeIf(space -> space.id().equals(id));
+        return repository.deleteById(id);
     }
 
     public List<Space> findByFacilityId(UUID facilityId) {
-        return spaces.stream()
-                .filter(space -> space.facilityId().equals(facilityId))
+        return repository.findByFacilityId(facilityId).stream()
+                .map(SpaceMapper::toModel)
                 .toList();
     }
 

@@ -1,58 +1,55 @@
 package si.sporthub.facilities.persistence;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import si.sporthub.facilities.model.Facility;
+import si.sporthub.facilities.persistence.entity.FacilityEntity;
+import si.sporthub.facilities.persistence.mapper.FacilityMapper;
+import si.sporthub.facilities.persistence.repository.FacilityPanacheRepository;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
+@Transactional
 public class FacilityRepository {
-    private final List<Facility> facilities = new ArrayList<>();
+
+    @Inject
+    FacilityPanacheRepository repository;
 
     private static final UUID MOCK_MANAGER_ID =
             UUID.fromString("00000000-0000-4000-8000-000000000001");
 
     public Facility create(Facility facility){
-        Facility created = new Facility(
-                UUID.randomUUID(),
-                MOCK_MANAGER_ID,
-                facility.name(),
-                facility.address(),
-                facility.city(),
-                facility.phoneNumber(),
-                facility.email(),
-                facility.description()
-        );
-        facilities.add(created);
-        return created;
+        FacilityEntity entity = FacilityMapper.toEntity(facility);
+        entity.setManagerId(MOCK_MANAGER_ID);
+        repository.persist(entity);
+        return FacilityMapper.toModel(entity);
     }
 
     public List<Facility> findAll() {
-
-        return new ArrayList<>(facilities);
+        return repository.listAll().stream()
+                .map(FacilityMapper::toModel)
+                .toList();
     }
 
     public Optional<Facility> findById(UUID id) {
-        return facilities.stream()
-                .filter(facility -> facility.id().equals(id))
-                .findFirst();
+        return repository.findByIdOptional(id)
+                .map(FacilityMapper::toModel);
     }
 
     public boolean update(Facility facility) {
-        for (int i = 0; i < facilities.size(); i++) {
-            if (facilities.get(i).id().equals(facility.id())) {
-                facilities.set(i, facility);
-                return true;
-            }
+        Optional<FacilityEntity> result = repository.findByIdOptional(facility.id());
+        if (result.isEmpty()) {
+            return false;
         }
-        return false;
+        FacilityMapper.updateEntity(facility,result.get());
+        return true;
     }
 
     public boolean delete(UUID id) {
-
-        return facilities.removeIf(facility -> facility.id().equals(id));
+        return repository.deleteById(id);
     }
 }
