@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: facilities
       POSTGRES_USER: facilities
-      POSTGRES_PASSWORD: facilities
+      POSTGRES_PASSWORD: "${QUARKUS_DATASOURCE_PASSWORD:?Set the database password in .env}"
     ports:
       - "127.0.0.1:5434:5432"
     volumes:
